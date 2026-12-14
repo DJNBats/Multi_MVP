@@ -1,0 +1,55 @@
+# render.yaml  (DevOps) — Blueprint dos dois serviços. Ver guião, secção 10.
+services:
+  - type: web
+    name: plataforma-api
+    runtime: node
+    plan: free
+    branch: main
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: N8N_WEBHOOK_URL
+        sync: false
+      - key: N8N_WEBHOOK_SECRET
+        sync: false
+
+  - type: web
+    name: plataforma-web
+    runtime: static
+    branch: main
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: checksPass
+    routes:
+      # A ordem conta: /api/* tem de vir antes de /*.
+      # Confirmar no painel do Render o endereço real da API e corrigir aqui.
+      - type: rewrite
+        source: /api/*
+        destination: https://plataforma-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html

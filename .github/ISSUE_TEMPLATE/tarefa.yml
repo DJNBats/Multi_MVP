@@ -1,0 +1,23 @@
+name: Tarefa
+description: Nova tarefa de desenvolvimento
+title: "[tarefa] "
+labels: ["tarefa"]
+body:
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo
+      options: [nucleo, alojamento, estagios, devops, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que é para fazer
+      description: Requisito (RF-N0X, RF-AL0X, RF-ES0X) e critério de aceitação.
+    validations:
+      required: true
+  - type: input
+    id: clickup
+    attributes:
+      label: Tarefa no ClickUp

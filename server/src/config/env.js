@@ -1,0 +1,23 @@
+// Lê e valida as variáveis de ambiente no arranque (guião, secção 10.1).
+// Em produção, MONGODB_URI e JWT_SECRET são obrigatórias: se faltarem, a API não arranca.
+import { z } from 'zod';
+
+const producao = process.env.NODE_ENV === 'production';
+const obrigatoria = producao ? z.string().min(1) : z.string().optional();
+
+const esquema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().default(4000),
+  MONGODB_URI: obrigatoria,
+  JWT_SECRET: obrigatoria,
+  JWT_EXPIRES_IN: z.string().default('8h'),
+  CLIENT_URL: z.string().default('http://localhost:5173'),
+});
+
+const resultado = esquema.safeParse(process.env);
+if (!resultado.success) {
+  const faltam = resultado.error.issues.map((i) => i.path.join('.')).join(', ');
+  throw new Error(`Variáveis de ambiente inválidas ou em falta: ${faltam}`);
+}
+
+export const env = resultado.data;

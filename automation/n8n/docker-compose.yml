@@ -1,0 +1,9 @@
+# n8n local (DevOps). Em produção corre no servidor definido no documento de n8n e DevOps.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports:
+      - "5678:5678"
+    env_file: .env
+    volumes:
+      - ./data:/home/node/.n8n

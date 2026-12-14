@@ -1,0 +1,44 @@
+# .github/CODEOWNERS — a última regra que corresponde é a que conta. Ver guião, secção 12.
+# Fase 0: só o dono do repositório. Quando a equipa aceitar o convite, trocar pelos
+# utilizadores do GitHub (ou pelas equipas, se o repositório passar para uma organização):
+#   núcleo, TechLead A (alojamento), TechLead B (estagios), DevOps, QA e Gestor.
+
+*                                   @DJNBats
+
+# /client/src/core/                 @nucleo
+# /server/src/core/                 @nucleo
+# /server/src/config/               @nucleo
+# /client/src/App.jsx               @nucleo
+# /client/src/main.jsx              @nucleo
+# /client/src/modules.js            @nucleo
+# /server/src/modules.js            @nucleo
+# /server/src/app.js                @nucleo
+# /server/src/server.js             @nucleo
+
+# /client/src/modules/alojamento/   @techlead-a
+# /server/src/modules/alojamento/   @techlead-a
+# /docs/api/alojamento.md           @techlead-a
+# /docs/api/colecoes/alojamento/    @techlead-a
+# /docs/modelacao/alojamento/       @techlead-a
+
+# /client/src/modules/estagios/     @techlead-b
+# /server/src/modules/estagios/     @techlead-b
+# /docs/api/estagios.md             @techlead-b
+# /docs/api/colecoes/estagios/      @techlead-b
+# /docs/modelacao/estagios/         @techlead-b
+
+# package.json                      @techleads
+# eslint.config.js                  @techleads
+# /client/vite.config.js            @techleads
+
+# /.github/workflows/               @devops
+# /render.yaml                      @devops
+# /automation/                      @devops
+# /docs/devops/                     @devops
+# .env.example                      @devops
+# /docs/qa/                         @qa
+# /.github/ISSUE_TEMPLATE/bug.yml   @qa
+
+# /.github/CODEOWNERS               @gestor
+# /docs/guiao/                      @gestor
+# /docs/decisoes/                   @gestor

@@ -1,0 +1,31 @@
+name: Erro (QA)
+description: Erro encontrado nos testes
+title: "[bug] "
+labels: ["bug", "qa"]
+body:
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo
+      options: [nucleo, alojamento, estagios]
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      value: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que devia acontecer e o que acontece
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente (local, Render; browser)

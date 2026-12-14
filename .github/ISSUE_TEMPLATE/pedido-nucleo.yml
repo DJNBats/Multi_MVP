@@ -1,0 +1,22 @@
+name: Pedido ao núcleo
+description: Um módulo precisa de algo que só o núcleo pode fazer
+title: "[pedido-nucleo] "
+labels: ["pedido-nucleo"]
+body:
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo que pede
+      options: [alojamento, estagios]
+    validations:
+      required: true
+  - type: textarea
+    id: falta
+    attributes:
+      label: O que falta no núcleo e porquê
+    validations:
+      required: true
+  - type: input
+    id: prazo
+    attributes:
+      label: Para quando

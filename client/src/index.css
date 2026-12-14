@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+/* Tema do núcleo (identidade visual do Figma). Os módulos usam só classes Tailwind. */
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --color-marca: #0e4aa6;
+  --color-marca-clara: #00c8ff;
+  --color-texto: #3b3b3c;
+  --color-texto-suave: #616063;
+}
