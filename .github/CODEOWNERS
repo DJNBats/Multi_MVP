@@ -1,20 +1,20 @@
 # .github/CODEOWNERS — a última regra que corresponde é a que conta. Ver guião, secção 12.
-# Equipa do núcleo: @DJNBats, @TiagoDongo, @Marley-Jr (falta o utilizador do Liedson).
+# Equipa do núcleo: @DJNBats, @TiagoDongo, @Marley-Jr, @LiedsonJB.
 # TechLead A (alojamento): @TiagoDongo · TechLead B (estagios): @Marley-Jr
 # DevOps e QA: @DJNBats · Gestor: @DJNBats até haver o utilizador do Carlos.
 # Todos os donos precisam de permissão de escrita no repositório.
 
 *                                   @DJNBats
 
-/client/src/core/                   @DJNBats @TiagoDongo @Marley-Jr
-/server/src/core/                   @DJNBats @TiagoDongo @Marley-Jr
-/server/src/config/                 @DJNBats @TiagoDongo @Marley-Jr
-/client/src/App.jsx                 @DJNBats @TiagoDongo @Marley-Jr
-/client/src/main.jsx                @DJNBats @TiagoDongo @Marley-Jr
-/client/src/modules.js              @DJNBats @TiagoDongo @Marley-Jr
-/server/src/modules.js              @DJNBats @TiagoDongo @Marley-Jr
-/server/src/app.js                  @DJNBats @TiagoDongo @Marley-Jr
-/server/src/server.js               @DJNBats @TiagoDongo @Marley-Jr
+/client/src/core/                   @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
+/server/src/core/                   @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
+/server/src/config/                 @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
+/client/src/App.jsx                 @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
+/client/src/main.jsx                @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
+/client/src/modules.js              @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
+/server/src/modules.js              @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
+/server/src/app.js                  @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
+/server/src/server.js               @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
 
 /client/src/modules/alojamento/     @TiagoDongo
 /server/src/modules/alojamento/     @TiagoDongo
