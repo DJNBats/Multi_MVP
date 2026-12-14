@@ -1,44 +1,48 @@
 # .github/CODEOWNERS — a última regra que corresponde é a que conta. Ver guião, secção 12.
-# Fase 0: só o dono do repositório. Quando a equipa aceitar o convite, trocar pelos
-# utilizadores do GitHub (ou pelas equipas, se o repositório passar para uma organização):
-#   núcleo, TechLead A (alojamento), TechLead B (estagios), DevOps, QA e Gestor.
+# Equipa do núcleo: @DJNBats, @TiagoDongo, @Marley-Jr (falta o utilizador do Liedson).
+# TechLead A (alojamento): @TiagoDongo · TechLead B (estagios): @Marley-Jr
+# DevOps e QA: @DJNBats · Gestor: @DJNBats até haver o utilizador do Carlos.
+# Todos os donos precisam de permissão de escrita no repositório.
 
 *                                   @DJNBats
 
-# /client/src/core/                 @nucleo
-# /server/src/core/                 @nucleo
-# /server/src/config/               @nucleo
-# /client/src/App.jsx               @nucleo
-# /client/src/main.jsx              @nucleo
-# /client/src/modules.js            @nucleo
-# /server/src/modules.js            @nucleo
-# /server/src/app.js                @nucleo
-# /server/src/server.js             @nucleo
+/client/src/core/                   @DJNBats @TiagoDongo @Marley-Jr
+/server/src/core/                   @DJNBats @TiagoDongo @Marley-Jr
+/server/src/config/                 @DJNBats @TiagoDongo @Marley-Jr
+/client/src/App.jsx                 @DJNBats @TiagoDongo @Marley-Jr
+/client/src/main.jsx                @DJNBats @TiagoDongo @Marley-Jr
+/client/src/modules.js              @DJNBats @TiagoDongo @Marley-Jr
+/server/src/modules.js              @DJNBats @TiagoDongo @Marley-Jr
+/server/src/app.js                  @DJNBats @TiagoDongo @Marley-Jr
+/server/src/server.js               @DJNBats @TiagoDongo @Marley-Jr
 
-# /client/src/modules/alojamento/   @techlead-a
-# /server/src/modules/alojamento/   @techlead-a
-# /docs/api/alojamento.md           @techlead-a
-# /docs/api/colecoes/alojamento/    @techlead-a
-# /docs/modelacao/alojamento/       @techlead-a
+/client/src/modules/alojamento/     @TiagoDongo
+/server/src/modules/alojamento/     @TiagoDongo
+/docs/api/alojamento.md             @TiagoDongo
+/docs/api/colecoes/alojamento/      @TiagoDongo
+/docs/modelacao/alojamento/         @TiagoDongo
 
-# /client/src/modules/estagios/     @techlead-b
-# /server/src/modules/estagios/     @techlead-b
-# /docs/api/estagios.md             @techlead-b
-# /docs/api/colecoes/estagios/      @techlead-b
-# /docs/modelacao/estagios/         @techlead-b
+/client/src/modules/estagios/       @Marley-Jr
+/server/src/modules/estagios/       @Marley-Jr
+/docs/api/estagios.md               @Marley-Jr
+/docs/api/colecoes/estagios/        @Marley-Jr
+/docs/modelacao/estagios/           @Marley-Jr
 
-# package.json                      @techleads
-# eslint.config.js                  @techleads
-# /client/vite.config.js            @techleads
+package.json                        @TiagoDongo @Marley-Jr
+package-lock.json                   @TiagoDongo @Marley-Jr
+eslint.config.js                    @TiagoDongo @Marley-Jr
+/client/vite.config.js              @TiagoDongo @Marley-Jr
+/.nvmrc                             @TiagoDongo @Marley-Jr
+/.prettierrc                        @TiagoDongo @Marley-Jr
 
-# /.github/workflows/               @devops
-# /render.yaml                      @devops
-# /automation/                      @devops
-# /docs/devops/                     @devops
-# .env.example                      @devops
-# /docs/qa/                         @qa
-# /.github/ISSUE_TEMPLATE/bug.yml   @qa
+/.github/workflows/                 @DJNBats
+/render.yaml                        @DJNBats
+/automation/                        @DJNBats
+/docs/devops/                       @DJNBats
+.env.example                        @DJNBats
+/docs/qa/                           @DJNBats
+/.github/ISSUE_TEMPLATE/bug.yml     @DJNBats
 
-# /.github/CODEOWNERS               @gestor
-# /docs/guiao/                      @gestor
-# /docs/decisoes/                   @gestor
+/.github/CODEOWNERS                 @DJNBats
+/docs/guiao/                        @DJNBats
+/docs/decisoes/                     @DJNBats
