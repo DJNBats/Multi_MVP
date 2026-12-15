@@ -1,40 +1,49 @@
 # .github/CODEOWNERS — a última regra que corresponde é a que conta. Ver guião, secção 12.
-# Equipa do núcleo: @DJNBats, @TiagoDongo, @Marley-Jr, @LiedsonJB.
+# Núcleo backend: @DJNBats, @LiedsonJB · Núcleo frontend: @TiagoDongo, @Marley-Jr
 # TechLead A (alojamento): @TiagoDongo · TechLead B (estagios): @Marley-Jr
 # DevOps e QA: @DJNBats · Gestor: @DJNBats até haver o utilizador do Carlos.
 # Todos os donos precisam de permissão de escrita no repositório.
 
 *                                   @DJNBats
 
-/client/src/core/                   @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
-/server/src/core/                   @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
-/server/src/config/                 @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
-/client/src/App.jsx                 @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
-/client/src/main.jsx                @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
-/client/src/modules.js              @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
-/server/src/modules.js              @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
-/server/src/app.js                  @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
-/server/src/server.js               @DJNBats @TiagoDongo @Marley-Jr @LiedsonJB
+# Núcleo — backend
+/server/src/core/                   @DJNBats @LiedsonJB
+/server/src/config/                 @DJNBats @LiedsonJB
+/server/src/modules.js              @DJNBats @LiedsonJB
+/server/src/app.js                  @DJNBats @LiedsonJB
+/server/src/server.js               @DJNBats @LiedsonJB
 
+# Núcleo — frontend
+/client/src/core/                   @TiagoDongo @Marley-Jr
+/client/src/App.tsx                 @TiagoDongo @Marley-Jr
+/client/src/main.tsx                @TiagoDongo @Marley-Jr
+/client/src/modules.ts              @TiagoDongo @Marley-Jr
+/client/src/index.css               @TiagoDongo @Marley-Jr
+
+# Módulo Alojamento
 /client/src/modules/alojamento/     @TiagoDongo
 /server/src/modules/alojamento/     @TiagoDongo
 /docs/api/alojamento.md             @TiagoDongo
 /docs/api/colecoes/alojamento/      @TiagoDongo
 /docs/modelacao/alojamento/         @TiagoDongo
 
+# Módulo Estágios
 /client/src/modules/estagios/       @Marley-Jr
 /server/src/modules/estagios/       @Marley-Jr
 /docs/api/estagios.md               @Marley-Jr
 /docs/api/colecoes/estagios/        @Marley-Jr
 /docs/modelacao/estagios/           @Marley-Jr
 
+# Configuração partilhada (TechLeads)
 package.json                        @TiagoDongo @Marley-Jr
 package-lock.json                   @TiagoDongo @Marley-Jr
 eslint.config.js                    @TiagoDongo @Marley-Jr
-/client/vite.config.js              @TiagoDongo @Marley-Jr
+/client/vite.config.ts              @TiagoDongo @Marley-Jr
+/client/tsconfig*.json              @TiagoDongo @Marley-Jr
 /.nvmrc                             @TiagoDongo @Marley-Jr
 /.prettierrc                        @TiagoDongo @Marley-Jr
 
+# DevOps e QA
 /.github/workflows/                 @DJNBats
 /render.yaml                        @DJNBats
 /automation/                        @DJNBats
@@ -43,6 +52,7 @@ eslint.config.js                    @TiagoDongo @Marley-Jr
 /docs/qa/                           @DJNBats
 /.github/ISSUE_TEMPLATE/bug.yml     @DJNBats
 
+# Gestão
 /.github/CODEOWNERS                 @DJNBats
 /docs/guiao/                        @DJNBats
 /docs/decisoes/                     @DJNBats
