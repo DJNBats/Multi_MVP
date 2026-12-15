@@ -1,7 +1,9 @@
 // Papéis da modelação do núcleo (enumeração Papel).
-export const PAPEIS = Object.freeze({
+export const PAPEIS = {
   ESTUDANTE: 'ESTUDANTE',
   PROPRIETARIO: 'PROPRIETARIO',
   EMPRESA: 'EMPRESA',
   ADMINISTRADOR: 'ADMINISTRADOR',
-});
+} as const;
+
+export type Papel = (typeof PAPEIS)[keyof typeof PAPEIS];

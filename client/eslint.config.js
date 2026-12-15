@@ -1,13 +1,15 @@
 // client/eslint.config.js — só os TechLeads alteram.
 import js from '@eslint/js';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
+// Um módulo nunca importa de outro módulo (guião, secção 4.4).
 const fronteira = (modulo, outro) => ({
   files: [`src/modules/${modulo}/**`],
   rules: {
-    'no-restricted-imports': ['error', { patterns: [
-      { group: [`**/modules/${outro}`, `**/modules/${outro}/**`, `../${outro}`, `../${outro}/**`, `../../${outro}/**`, `../../../${outro}/**`], message: 'Não importes de outro módulo.' },
+    '@typescript-eslint/no-restricted-imports': ['error', { patterns: [
+      { group: ['', '../', '../../', '../../../'].flatMap((up) => [`${up}${outro}`, `${up}${outro}/**`]).concat([`**/modules/${outro}`, `**/modules/${outro}/**`]), message: 'Não importes de outro módulo.' },
     ] }],
   },
 });
@@ -15,21 +17,17 @@ const fronteira = (modulo, outro) => ({
 export default [
   { ignores: ['dist/', 'node_modules/'] },
   js.configs.recommended,
+  ...tseslint.configs.recommended,
   {
-    files: ['**/*.{js,jsx}'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      globals: { ...globals.browser },
-      parserOptions: { ecmaFeatures: { jsx: true } },
-    },
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: { ecmaVersion: 'latest', globals: { ...globals.browser } },
     plugins: { 'react-hooks': reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
-  { files: ['vite.config.js', 'eslint.config.js'], languageOptions: { globals: { ...globals.node } } },
+  { files: ['vite.config.ts', 'eslint.config.js'], languageOptions: { globals: { ...globals.node } } },
   fronteira('alojamento', 'estagios'),
   fronteira('estagios', 'alojamento'),
 ];

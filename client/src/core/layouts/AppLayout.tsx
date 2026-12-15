@@ -1,6 +1,6 @@
 // Cabeçalho, conteúdo e rodapé comuns a todas as páginas.
 import { Link, NavLink, Outlet } from 'react-router';
-import modules from '../../modules.js';
+import modules from '../../modules';
 
 const NOME = import.meta.env.VITE_APP_NOME ?? 'Plataforma Integrada do Estudante';
 

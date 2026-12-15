@@ -1,10 +1,12 @@
 // Protege rotas por sessão e papel. Sem sessão → /login; papel errado → acesso negado.
+import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
-import { useAuth } from './AuthProvider.jsx';
-import { Spinner } from '@core/components/index.js';
-import ForbiddenPage from '@core/pages/ForbiddenPage.jsx';
+import { useAuth } from './AuthContext';
+import { Spinner } from '@core/components';
+import ForbiddenPage from '@core/pages/ForbiddenPage';
+import type { Papel } from '@core/types';
 
-export function ProtectedRoute({ papeis, children }) {
+export function ProtectedRoute({ papeis, children }: { papeis?: Papel[]; children: ReactNode }) {
   const { utilizador, aCarregar } = useAuth();
   const local = useLocation();
   if (aCarregar) return <Spinner />;

@@ -1,5 +1,5 @@
-import modules from '../../modules.js';
-import { ModuleCard } from '@core/components/index.js';
+import modules from '../../modules';
+import { ModuleCard } from '@core/components';
 
 export default function HomePage() {
   return (
