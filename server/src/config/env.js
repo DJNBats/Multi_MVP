@@ -9,6 +9,7 @@ const esquema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4000),
   MONGODB_URI: obrigatoria,
+  MONGODB_DB: z.string().default('plataforma'),
   JWT_SECRET: obrigatoria,
   JWT_EXPIRES_IN: z.string().default('8h'),
   CLIENT_URL: z.string().default('http://localhost:5173'),

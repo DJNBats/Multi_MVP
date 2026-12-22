@@ -34,7 +34,7 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:5173. O Vite reencaminha `/api` para a API local, por isso o browser vê um só endereço, como em produção. Teste rápido: http://localhost:4000/api/health deve responder `{"ok":true}`.
+Abre http://localhost:5173. O Vite reencaminha `/api` para a API local, por isso o browser vê um só endereço, como em produção. Teste rápido: http://localhost:4000/api/health deve responder `{"ok":true,"baseDeDados":"ligada"}` (sem `MONGODB_URI`, a API arranca na mesma e mostra `"desligada"`). A ligação ao MongoDB Atlas está explicada em `docs/devops/mongodb-atlas.md`.
 
 ## Como trabalhar
 

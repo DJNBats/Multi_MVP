@@ -1,12 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
+import { ligarBaseDeDados, estadoBaseDeDados } from '#config/db.js';
 
 describe('API — Fase 0', () => {
-  it('GET /api/health responde ok', async () => {
+  it('GET /api/health responde ok e mostra o estado da base de dados', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true });
+    expect(res.body).toEqual({ ok: true, baseDeDados: 'desligada' });
   });
 
   it.each(['alojamento', 'estagios'])('o módulo %s está montado', async (m) => {
@@ -19,5 +20,22 @@ describe('API — Fase 0', () => {
     const res = await request(app).get('/api/nao-existe');
     expect(res.status).toBe(404);
     expect(res.body.erro).toMatch(/não encontrada/);
+  });
+});
+
+describe('Ligação à base de dados', () => {
+  it('sem MONGODB_URI a API arranca sem base e avisa', async () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(ligarBaseDeDados('')).resolves.toBe(false);
+    expect(aviso).toHaveBeenCalledOnce();
+    expect(estadoBaseDeDados()).toBe('desligada');
+    aviso.mockRestore();
+  });
+
+  it('com uma URI inválida dá um erro claro, sem mostrar a URI', async () => {
+    const uri = 'isto-nao-e-uma-uri-com-password-secreta';
+    const erro = await ligarBaseDeDados(uri).catch((e) => e);
+    expect(erro.message).toMatch(/Não foi possível ligar ao MongoDB/);
+    expect(erro.message).not.toContain('password-secreta');
   });
 });
