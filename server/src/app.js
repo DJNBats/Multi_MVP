@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import modules from './modules.js';
 import authRoutes from '#core/auth/auth.routes.js';
+import usersRoutes from '#core/users/users.routes.js';
 import { notFound, errorHandler } from '#core/middleware/index.js';
 import { estadoBaseDeDados } from '#config/db.js';
 
@@ -18,8 +19,8 @@ app.use(cookieParser());
 app.get('/api/health', (_req, res) => res.json({ ok: true, baseDeDados: estadoBaseDeDados() }));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/me', usersRoutes);
 // Fase 1 (equipa do núcleo), por ligar:
-// app.use('/api/me', usersRoutes);
 // app.use('/api/files', filesRoutes);
 // app.use('/api/admin', adminRoutes);
 

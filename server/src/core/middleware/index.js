@@ -3,3 +3,6 @@
 export { validate } from './validate.js';
 export { notFound } from './notFound.js';
 export { errorHandler } from './errorHandler.js';
+export { requireAuth } from './requireAuth.js';
+export { requireRole } from './requireRole.js';
+export { requireOwner } from './requireOwner.js';
