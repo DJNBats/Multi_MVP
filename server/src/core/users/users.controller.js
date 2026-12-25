@@ -1,13 +1,13 @@
 import * as servico from './users.service.js';
 import { terminarSessao } from '#core/auth/auth.cookie.js';
 
-export function obter(req, res) {
-  res.json(req.user.perfilPublico());
+export async function obter(req, res) {
+  res.json(await servico.perfilDaConta(req.user));
 }
 
 export async function atualizar(req, res) {
   const user = await servico.atualizarPerfil(req.user, req.body);
-  res.json(user.perfilPublico());
+  res.json(await servico.perfilDaConta(user));
 }
 
 export async function eliminar(req, res) {
