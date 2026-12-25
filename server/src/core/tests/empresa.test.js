@@ -4,11 +4,24 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import { arrancar, conta } from './ajuda.js';
-import { requireAuth, requireRole, requireEmpresaValidada, errorHandler } from '#core/middleware/index.js';
 
 let app;
 let parar;
-beforeAll(async () => ({ app, parar } = await arrancar()), 180_000);
+let estagios;
+beforeAll(async () => {
+  ({ app, parar } = await arrancar());
+  // Importado depois do arrancar(): o env.js lê o JWT_SECRET de teste no import.
+  const { requireAuth, requireRole, requireEmpresaValidada, errorHandler } = await import(
+    '#core/middleware/index.js'
+  );
+  // Uma rota como a do módulo Estágios para publicar vagas.
+  estagios = express()
+    .use(cookieParser())
+    .post('/vagas', requireAuth, requireRole('EMPRESA'), requireEmpresaValidada, (_req, res) =>
+      res.status(201).json({ ok: true }),
+    )
+    .use(errorHandler);
+}, 180_000);
 afterAll(() => parar?.());
 
 const dados = conta({ nome: 'Mindelo Tech, Lda', email: 'rh@mindelotech.cv', papel: 'EMPRESA' });
@@ -18,14 +31,6 @@ const entrar = (corpo) => request(app).post('/api/auth/login').send(corpo);
 const cookieDe = (res) => res.headers['set-cookie'][0].split(';')[0];
 const users = () => mongoose.connection.collection('users');
 const verificacoes = () => mongoose.connection.collection('verifications');
-
-// Uma rota como a do módulo Estágios para publicar vagas.
-const estagios = express()
-  .use(cookieParser())
-  .post('/vagas', requireAuth, requireRole('EMPRESA'), requireEmpresaValidada, (_req, res) =>
-    res.status(201).json({ ok: true }),
-  )
-  .use(errorHandler);
 
 describe('conta de Empresa: registo', () => {
   it('E01 regista a empresa sem devolver o hash e com a validação PENDENTE', async () => {
