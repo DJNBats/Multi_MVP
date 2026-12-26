@@ -24,7 +24,8 @@ O nome `plataforma-api` não serve: `plataforma-api.onrender.com` já pertence a
 2. **New → Blueprint**, escolher o repositório e a branch `main`. O Render lê o `render.yaml` e mostra os dois serviços.
 3. Preencher as variáveis que o Render pede:
    - `MONGODB_URI`: a URI do Atlas, com a password. Nunca a copiar para o ClickUp, grupos ou capturas.
-   - `CLOUDINARY_*`, `EMAIL_*`, `N8N_*`: ainda não são usadas pelo código; deixar em branco até cada integração entrar.
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: do painel do Cloudinary (Settings → API Keys). Sem as três, a API arranca na mesma e `/api/files` responde 503. O segredo nunca vai para o ClickUp, grupos ou capturas.
+   - `EMAIL_*`, `N8N_*`: ainda não são usadas pelo código; deixar em branco até cada integração entrar.
    - `JWT_SECRET` é gerado pelo Render; `NODE_ENV`, `NODE_VERSION`, `JWT_EXPIRES_IN` e `CLIENT_URL` já vêm do ficheiro.
 4. Confirmar a criação e esperar pelos dois deploys.
 
@@ -41,4 +42,5 @@ O nome `plataforma-api` não serve: `plataforma-api.onrender.com` já pertence a
 
 - No plano gratuito a API adormece depois de uns minutos sem pedidos e o primeiro pedido demora cerca de um minuto. Abrir o site uns minutos antes de cada apresentação.
 - Se a API não arrancar, os logs do serviço dizem que variável falta (o `config/env.js` valida tudo no arranque) ou que a ligação ao Atlas falhou, sem mostrar a URI.
+- Se o `CLOUDINARY_API_SECRET` aparecer num commit, numa captura ou num grupo, gerar uma chave nova no Cloudinary, apagar a antiga e atualizar as variáveis no Render.
 - Se a `MONGODB_URI` aparecer num commit, numa captura ou num grupo, mudar logo a password do `gpteam` no Atlas e atualizar a variável no Render.
