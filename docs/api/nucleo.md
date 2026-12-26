@@ -12,6 +12,9 @@ Cada rota: método e caminho, papel exigido, corpo, respostas e erros.
 | GET | `/api/me` | com sessão | Perfil da conta. A EMPRESA vê também `validacao` (PENDENTE, VERIFICADA, REJEITADA ou EXPIRADA). 401 sem sessão. |
 | PATCH | `/api/me` | com sessão | Atualiza `nome`, `telefone`, `ilha`, `concelho`. 400 se tentar mudar papel, estado ou email. |
 | DELETE | `/api/me` | com sessão | `password`. Eliminação lógica (estado ELIMINADA) e fim da sessão; 204. 400 password errada. Numa EMPRESA, o pedido de validação pendente passa a EXPIRADA. |
+| POST | `/api/files` | com sessão | `multipart/form-data` com `ficheiro` e `finalidade` (FOTO_PERFIL, CV, FOTO_ANUNCIO ou DOCUMENTO). 201 com os metadados (`id`, `finalidade`, `tipo`, `mimeType`, `tamanhoBytes`, `visibilidade`, `criadoEm`). 400 tipo real ou tamanho fora da regra; 503 Cloudinary não configurado. |
+| GET | `/api/files/:id` | com sessão | Metadados e `url`. PRIVADO: só o dono e o Administrador, com URL assinada válida 5 minutos; 403 os outros. 404 se não existir. |
+| DELETE | `/api/files/:id` | dono ou Administrador | Apaga no Cloudinary e em `files`. 204; 403 os outros; 404 se não existir. |
 
 ## Conta de Empresa
 
@@ -19,3 +22,17 @@ Cada rota: método e caminho, papel exigido, corpo, respostas e erros.
 - Os dados da empresa (NIF, setor, descrição) ficam no `PerfilEmpresa` do módulo Estágios, não no núcleo.
 - Para as rotas que só uma empresa validada pode usar: `requireAuth, requireRole('EMPRESA'), requireEmpresaValidada` (403 «Empresa ainda não validada pelo Administrador»).
 - A decisão do Administrador (`/api/admin/verifications`) é outra tarefa do núcleo.
+
+## Ficheiros (Cloudinary)
+
+| Finalidade | Tipos aceites | Visibilidade |
+| --- | --- | --- |
+| FOTO_PERFIL | JPG ou PNG até 2 MB | PUBLICO (uma por conta: a nova substitui a antiga) |
+| FOTO_ANUNCIO | JPG ou PNG até 2 MB | PUBLICO |
+| CV | PDF até 5 MB | PRIVADO |
+| DOCUMENTO | PDF até 5 MB ou JPG/PNG até 2 MB | PRIVADO |
+
+- O tipo é confirmado pela assinatura do ficheiro (primeiros bytes), não pelo nome nem pelo tipo que o browser envia.
+- O conteúdo fica no Cloudinary (pasta `CLOUDINARY_FOLDER`); em `files` ficam só os metadados e o `publicId`. Os PRIVADO sobem como `authenticated` e só se abrem por URL assinada.
+- Nos módulos, usar o serviço do núcleo: `carregar(user, req.file, finalidade)` (com o middleware `upload` na rota), `obterFicheiro(id)` e `urlAcesso(ficheiro)`, de `#core/files/files.service.js`. Guardar só o `id` do ficheiro (ex.: `cvFicheiroId` no PerfilEstudante).
+- Quem mais pode abrir um ficheiro PRIVADO (ex.: a empresa que recebeu a candidatura, modelação 5.6) é regra do módulo: verifica a permissão e chama `urlAcesso`.
