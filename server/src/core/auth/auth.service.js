@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import User from '#core/users/user.model.js';
 import { registarAcao } from '#core/audit/audit.service.js';
+import { pedirValidacaoEmpresa } from '#core/admin/verification.service.js';
 import { AppError } from '#core/lib/AppError.js';
 
 const CUSTO = 12;
@@ -20,6 +21,10 @@ export async function registar({ nome, email, password, papel }) {
       termosAceitesEm: new Date(),
     });
     await registarAcao(user._id, 'CONTA_CRIADA');
+    if (papel === 'EMPRESA') {
+      await pedirValidacaoEmpresa(user._id);
+      await registarAcao(user._id, 'VALIDACAO_EMPRESA_PEDIDA');
+    }
     return user;
   } catch (err) {
     // 11000: o índice único do email recusou (também apanha registos simultâneos).

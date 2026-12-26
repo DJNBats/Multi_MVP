@@ -1,7 +1,15 @@
 import bcrypt from 'bcryptjs';
 import User from './user.model.js';
 import { registarAcao } from '#core/audit/audit.service.js';
+import { estadoValidacaoEmpresa, fecharPedidosPendentes } from '#core/admin/verification.service.js';
 import { AppError } from '#core/lib/AppError.js';
+
+// Perfil devolvido à própria conta. A empresa vê também o estado da validação.
+export async function perfilDaConta(user) {
+  const perfil = user.perfilPublico();
+  if (user.papel !== 'EMPRESA') return perfil;
+  return { ...perfil, validacao: (await estadoValidacaoEmpresa(user._id)) ?? 'PENDENTE' };
+}
 
 // Para os módulos: so leitura e so o essencial.
 export async function obterPerfilPublico(id) {
@@ -24,5 +32,6 @@ export async function eliminarConta(user, password) {
   }
   user.estado = 'ELIMINADA';
   await user.save();
+  if (user.papel === 'EMPRESA') await fecharPedidosPendentes(user._id);
   await registarAcao(user._id, 'CONTA_ELIMINADA');
 }

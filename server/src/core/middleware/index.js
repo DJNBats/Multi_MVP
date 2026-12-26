@@ -6,3 +6,4 @@ export { errorHandler } from './errorHandler.js';
 export { requireAuth } from './requireAuth.js';
 export { requireRole } from './requireRole.js';
 export { requireOwner } from './requireOwner.js';
+export { requireEmpresaValidada } from './requireEmpresaValidada.js';
