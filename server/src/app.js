@@ -3,18 +3,24 @@ import express from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import modules from './modules.js';
+import authRoutes from '#core/auth/auth.routes.js';
+import usersRoutes from '#core/users/users.routes.js';
 import { notFound, errorHandler } from '#core/middleware/index.js';
+import { estadoBaseDeDados } from '#config/db.js';
 
 const app = express();
+// Atrás do proxy do Render: sem isto o req.ip é o do proxy.
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
+// Responde sempre 200 (o Render usa-a para saber se a API está viva); o estado da base vai no corpo.
+app.get('/api/health', (_req, res) => res.json({ ok: true, baseDeDados: estadoBaseDeDados() }));
 
-// Fase 1 (equipa do núcleo):
-// app.use('/api/auth', authRoutes);
-// app.use('/api/me', usersRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/me', usersRoutes);
+// Fase 1 (equipa do núcleo), por ligar:
 // app.use('/api/files', filesRoutes);
 // app.use('/api/admin', adminRoutes);
 
