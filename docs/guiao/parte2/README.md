@@ -485,7 +485,7 @@ A API só fala com o n8n por um ponto, `#core/lib/automation.js`, que envia even
 
 ## 10. Publicação e variáveis de ambiente
 
-O ficheiro `render.yaml`, na raiz, descreve os dois serviços no Render: o `plataforma-api`, um web service Node que corre a pasta `server`, e o `plataforma-web`, um static site que publica a pasta `client/dist`. A Figura 4 mostra o caminho desde o merge até ao browser.
+O ficheiro `render.yaml`, na raiz, descreve os dois serviços no Render: o `gp4ano-api`, um web service Node que corre a pasta `server`, e o `gp4ano-web`, um static site que publica a pasta `client/dist`. A Figura 4 mostra o caminho desde o merge até ao browser.
 
 **Figura 4 — Publicação no Render e serviços externos**
 
@@ -495,8 +495,8 @@ O ficheiro `render.yaml`, na raiz, descreve os dois serviços no Render: o `plat
 
 1. Cada push e cada PR correm o CI (**ci.yml**): lint, testes e build do client e do server.
 2. Quando a main recebe um merge e o CI fica verde, o Render publica os dois serviços do **render.yaml**.
-3. O **plataforma-web** serve o React já construído e devolve index.html para as rotas do React.
-4. Os pedidos **/api/*** são reescritos para o **plataforma-api**: o browser vê um só domínio e o cookie de sessão funciona.
+3. O **gp4ano-web** serve o React já construído e devolve index.html para as rotas do React.
+4. Os pedidos **/api/*** são reescritos para o **gp4ano-api**: o browser vê um só domínio e o cookie de sessão funciona.
 5. A API guarda os dados no Atlas, os ficheiros no Cloudinary e envia emails pelo Brevo ou pelo Resend.
 6. Os eventos que pedem automação seguem para webhooks do n8n através de **#core/lib/automation.js**.
 7. Os segredos ficam nas variáveis do Render e do n8n, nunca no Git.
@@ -505,9 +505,10 @@ O ficheiro `render.yaml`, na raiz, descreve os dois serviços no Render: o `plat
 
 ```yaml
 # render.yaml  (DevOps)
+# Os nomes levam o prefixo gp4ano porque plataforma-api.onrender.com já pertence a outro serviço do Render.
 services:
   - type: web
-    name: plataforma-api
+    name: gp4ano-api
     runtime: node
     plan: free
     branch: main
@@ -519,14 +520,18 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # A mesma versão do .nvmrc e do CI (sem isto o Render usa a versão mais recente).
+      - key: NODE_VERSION
+        value: '22'
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 8h
       - key: MONGODB_URI
         sync: false
+      # Endereço público do site; não é segredo. Corrigir se o Render acrescentar um sufixo ao nome.
       - key: CLIENT_URL
-        sync: false
+        value: https://gp4ano-web.onrender.com
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY
@@ -543,17 +548,22 @@ services:
         sync: false
 
   - type: web
-    name: plataforma-web
+    name: gp4ano-web
     runtime: static
     branch: main
     rootDir: client
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
     routes:
+      # A ordem conta: /api/* tem de vir antes de /*.
+      # Confirmar no painel do Render o endereço real da API e corrigir aqui.
       - type: rewrite
         source: /api/*
-        destination: https://plataforma-api.onrender.com/api/*
+        destination: https://gp4ano-api.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html
@@ -562,7 +572,7 @@ services:
 *Nota.* Campos conforme a referência do Blueprint do Render (Render, s.d.-a).
 
 - A ordem das regras conta: o Render aplica a primeira que corresponde, por isso `/api/*` vem antes de `/*`. As regras também não se aplicam a caminhos onde existe um ficheiro, como `/assets/…`, que é servido diretamente (Render, s.d.-b).
-- O destino tem de ser o endereço público da API. O Render pode acrescentar um sufixo ao nome do serviço; o DevOps confirma o endereço real no painel e corrige a regra.
+- O destino tem de ser o endereço público da API. O Render pode acrescentar um sufixo ao nome do serviço; o DevOps confirma o endereço real no painel e corrige a regra e o `CLIENT_URL`. O nome `plataforma-api` não serve porque `plataforma-api.onrender.com` já pertence a outro serviço; os passos estão em `docs/devops/render.md`.
 - A reescrita é o que mantém o cookie de sessão a funcionar. O domínio `onrender.com` está na Public Suffix List, por isso dois serviços em subdomínios diferentes contam como sites diferentes para o browser (Render Community, s.d.). Na Fase 0 testa-se o login no site publicado; se o cookie não ficar guardado, a alternativa é um domínio próprio comum aos dois serviços.
 - `autoDeployTrigger: checksPass` faz o Render esperar pelo CI verde antes de publicar. `sync: false` obriga a preencher o valor no painel e `generateValue` cria o `JWT_SECRET` automaticamente (Render, s.d.-a).
 - No plano gratuito a API adormece quando não é usada; deve ser aberta alguns minutos antes da apresentação (Parte 1).
