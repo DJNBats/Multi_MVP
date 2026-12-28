@@ -2,3 +2,6 @@
 // Sprint 1 (frontend do núcleo): Button, Input, Select, Card, Modal, EmptyState.
 export { Spinner } from './Spinner';
 export { ModuleCard } from './ModuleCard';
+export { ProfileCard } from './ProfileCard';
+export { Divider } from './Divider'
+export { Button } from './Button'
