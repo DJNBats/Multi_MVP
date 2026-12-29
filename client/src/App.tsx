@@ -1,4 +1,3 @@
-
 // client/src/App.tsx
 import { Suspense } from 'react';
 import { Routes, Route } from 'react-router';
@@ -8,8 +7,10 @@ import { ProtectedRoute } from '@core/auth/ProtectedRoute';
 import { Spinner } from '@core/components';
 
 import HomePage from '@core/pages/HomePage';
-import UnderConstructionPage from '@core/pages/UnderConstructionPage';
 import NotFoundPage from '@core/pages/NotFoundPage';
+import { ProfilePage } from '@core/pages/ProfilePage';
+import RegisterPage from '@core/pages/RegisterPage';
+import LoginPage from '@core/pages/LoginPage';
 
 import RecoveryRequestPage from '@core/pages/RecoveryRequestPage';
 import RecoverySentPage from '@core/pages/RecoverySentPage';
@@ -20,23 +21,23 @@ export default function App() {
   return (
     <Suspense fallback={<Spinner />}>
       <Routes>
+        <Route path="perfil" element={<ProfilePage />} />
+        <Route path="registo" element={<RegisterPage />} />
+        <Route path="login" element={<LoginPage />} />
 
-        {/* Recuperação de palavra-passe — Núcleo */}
+        {/* Recuperação da palavra-passe — Núcleo */}
         <Route
           path="/recuperar"
           element={<RecoveryRequestPage />}
         />
-
         <Route
           path="/recuperar/enviada"
           element={<RecoverySentPage />}
         />
-
         <Route
           path="/recuperar/nova"
           element={<RecoveryNewPasswordPage />}
         />
-
         <Route
           path="/recuperar/expirada"
           element={<RecoveryExpiredPage />}
@@ -45,21 +46,6 @@ export default function App() {
         {/* Layout geral da plataforma */}
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
-
-          <Route
-            path="login"
-            element={<UnderConstructionPage titulo="Entrar" />}
-          />
-
-          <Route
-            path="registo"
-            element={<UnderConstructionPage titulo="Registar" />}
-          />
-
-          <Route
-            path="perfil"
-            element={<UnderConstructionPage titulo="Perfil" />}
-          />
 
           {/* Rotas dos módulos */}
           {modules.map((m) => (
@@ -90,7 +76,6 @@ export default function App() {
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-
       </Routes>
     </Suspense>
   );

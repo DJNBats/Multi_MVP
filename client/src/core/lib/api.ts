@@ -25,6 +25,17 @@ async function pedido<T>(metodo: Metodo, caminho: string, corpo?: unknown): Prom
   return dados as T;
 }
 
+/** Mensagem para mostrar ao utilizador a partir de um erro de pedido. */
+export function mensagemDeErro(erro: unknown): string {
+  if (erro instanceof ApiError) {
+    const detalhes = Array.isArray(erro.detalhes) ? (erro.detalhes as { mensagem?: string }[]) : [];
+    const primeiro = detalhes.find((d) => d?.mensagem)?.mensagem;
+    return primeiro ? `${erro.message}: ${primeiro}` : erro.message;
+  }
+  // fetch falhou sem resposta: a API está em baixo ou ainda a acordar (plano gratuito do Render).
+  return 'Não foi possível contactar o servidor. Tenta de novo daqui a um minuto.';
+}
+
 export const api = {
   get: <T>(caminho: string) => pedido<T>('GET', caminho),
   post: <T>(caminho: string, corpo?: unknown) => pedido<T>('POST', caminho, corpo),
