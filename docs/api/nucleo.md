@@ -9,6 +9,8 @@ Cada rota: método e caminho, papel exigido, corpo, respostas e erros.
 | POST | `/api/auth/register` | — | Regista ESTUDANTE, PROPRIETARIO ou EMPRESA (`nome`, `email`, `password`, `papel`, `aceitaTermos`). 201 com o perfil; 400 dados inválidos ou papel ADMINISTRADOR; 409 email já registado. A EMPRESA fica com `validacao: "PENDENTE"`. |
 | POST | `/api/auth/login` | — | `email`, `password`. 200 com o perfil e cookie `sessao` httpOnly; 401 credenciais erradas; 403 conta bloqueada ou eliminada; 429 depois de 5 falhas em 15 min. |
 | POST | `/api/auth/logout` | — | Apaga o cookie. 204. |
+| POST | `/api/auth/forgot` | — | `email`. Responde sempre 200 com a mesma mensagem, exista ou não a conta. Com uma conta ativa, envia por email a ligação `CLIENT_URL/recuperar/nova?token=…`, válida 1 hora e de uso único. 400 email inválido; 429 depois de 5 pedidos em 15 min; 503 em produção sem email configurado. |
+| POST | `/api/auth/reset` | — | `token`, `nova` (mínimo 8). 200 «Palavra-passe alterada»; 400 «Ligação inválida ou expirada» (inexistente, já usada ou expirada). Marca o token como usado, anula os outros da conta e termina as sessões abertas antes da mudança. 429 depois de 10 falhas em 15 min. |
 | GET | `/api/me` | com sessão | Perfil da conta. A EMPRESA vê também `validacao` (PENDENTE, VERIFICADA, REJEITADA ou EXPIRADA). 401 sem sessão. |
 | PATCH | `/api/me` | com sessão | Atualiza `nome`, `telefone`, `ilha`, `concelho`. 400 se tentar mudar papel, estado ou email. |
 | DELETE | `/api/me` | com sessão | `password`. Eliminação lógica (estado ELIMINADA) e fim da sessão; 204. 400 password errada. Numa EMPRESA, o pedido de validação pendente passa a EXPIRADA. |
@@ -36,3 +38,9 @@ Cada rota: método e caminho, papel exigido, corpo, respostas e erros.
 - O conteúdo fica no Cloudinary (pasta `CLOUDINARY_FOLDER`); em `files` ficam só os metadados e o `publicId`. Os PRIVADO sobem como `authenticated` e só se abrem por URL assinada.
 - Nos módulos, usar o serviço do núcleo: `carregar(user, req.file, finalidade)` (com o middleware `upload` na rota), `obterFicheiro(id)` e `urlAcesso(ficheiro)`, de `#core/files/files.service.js`. Guardar só o `id` do ficheiro (ex.: `cvFicheiroId` no PerfilEstudante).
 - Quem mais pode abrir um ficheiro PRIVADO (ex.: a empresa que recebeu a candidatura, modelação 5.6) é regra do módulo: verifica a permissão e chama `urlAcesso`.
+
+## Recuperação da palavra-passe (modelação 5.4, NC08)
+
+- O token tem 32 bytes aleatórios. Na base (`password_reset_tokens`) fica só o hash SHA-256, com `expiraEm` (índice TTL, apaga os expirados) e `usadoEm`.
+- O frontend lê o `token` do endereço em `/recuperar/nova` e envia-o com a nova palavra-passe para `/api/auth/reset`. Depois do 200, vai para o login.
+- O email sai pelo Brevo (`EMAIL_PROVIDER=brevo`) ou pelo Resend (`resend`), com `EMAIL_API_KEY` e `EMAIL_FROM`. Em casa, sem chave, o email aparece na consola da API. Ver `docs/devops/email.md`.

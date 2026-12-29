@@ -17,9 +17,9 @@ function segredo() {
   return env.JWT_SECRET;
 }
 
-export function iniciarSessao(res, userId) {
-  const token = jwt.sign({}, segredo(), {
-    subject: String(userId),
+export function iniciarSessao(res, user) {
+  const token = jwt.sign({ v: user.sessaoVersao ?? 0 }, segredo(), {
+    subject: String(user.id),
     expiresIn: env.JWT_EXPIRES_IN,
     algorithm: 'HS256',
   });

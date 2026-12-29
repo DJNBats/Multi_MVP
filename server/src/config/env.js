@@ -18,6 +18,10 @@ const esquema = z.object({
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
   CLOUDINARY_FOLDER: z.string().default('gp4ano'),
+  // Email (core/lib/email). Sem chave: em casa o email aparece na consola; em produção, /forgot responde 503.
+  EMAIL_PROVIDER: z.enum(['brevo', 'resend']).default('brevo'),
+  EMAIL_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
 });
 
 const resultado = esquema.safeParse(process.env);

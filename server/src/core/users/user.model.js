@@ -14,6 +14,8 @@ const userSchema = new mongoose.Schema(
     termosVersao: { type: String, required: true },
     termosAceitesEm: { type: Date, required: true },
     ultimoLoginEm: Date,
+    // Sobe quando a palavra-passe é redefinida: as sessões com outra versão deixam de valer.
+    sessaoVersao: { type: Number, default: 0 },
   },
   { timestamps: true },
 );
