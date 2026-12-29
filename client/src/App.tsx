@@ -8,17 +8,19 @@ import { Spinner } from '@core/components';
 import HomePage from '@core/pages/HomePage';
 import UnderConstructionPage from '@core/pages/UnderConstructionPage';
 import NotFoundPage from '@core/pages/NotFoundPage';
+import { ProfilePage } from '@core/pages/ProfilePage';
+import RegisterPage from '@core/pages/RegisterPage';
 
 export default function App() {
   return (
     <Suspense fallback={<Spinner />}>
       <Routes>
+        <Route path="perfil" element={<ProfilePage />} />
+        <Route path="registo" element={<RegisterPage />} />
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
-          {/* Sprint 1 (frontend do núcleo): trocar por LoginPage, RegisterPage, ProfilePage… */}
+          {/* Sprint 1 (frontend do núcleo): trocar por LoginPage… */}
           <Route path="login" element={<UnderConstructionPage titulo="Entrar" />} />
-          <Route path="registo" element={<UnderConstructionPage titulo="Registar" />} />
-          <Route path="perfil" element={<UnderConstructionPage titulo="Perfil" />} />
           {modules.map((m) => (
             <Route key={m.id} path={m.rota}>
               {m.rotas.map((r) => {
