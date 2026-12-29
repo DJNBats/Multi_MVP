@@ -10,6 +10,8 @@ export function ProfileCard({ image, title, desc }: ProfileCardProps) {
       <div className="relative flex size-20 shrink-0 items-end justify-center overflow-hidden bg-(image:--color-brandGradient)">
         <img
           src={image}
+          alt=""
+          aria-hidden="true"
           className="relative z-10 h-42 w-42 max-w-none object-contain object-bottom-left"
         />
       </div>

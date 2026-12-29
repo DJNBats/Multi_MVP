@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Button, Divider, ProfileCard } from "@core/components";
 import { PAPEIS } from "@core/lib/roles";
 
@@ -7,6 +7,7 @@ import empresa from '../assets/company.png'
 import proprietario from '../assets/property.png'
 
 export function ProfilePage() {
+  const navegar = useNavigate();
 
   return (
     <main className="relative flex min-h-screen w-full flex-col overflow-hidden bg-white">
@@ -58,10 +59,10 @@ export function ProfilePage() {
             Já tenho uma conta na plataforma!
           </p>
           <div className="mt-4 flex w-full flex-col items-center">
-            <Button>
+            <Button onClick={() => navegar("/login")}>
               Entrar
             </Button>
-            <Link to="/visitante" className="mt-4 text-sm text-marca underline">
+            <Link to="/" className="mt-4 text-sm text-marca underline">
               Continuar como visitante
             </Link>
           </div>
