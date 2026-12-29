@@ -23,9 +23,20 @@ export interface ModuloFrontend {
   rotas: RotaModulo[];
 }
 
+/** Estado da validação de uma conta de Empresa pelo Administrador. */
+export type EstadoValidacao = 'PENDENTE' | 'VERIFICADA' | 'REJEITADA' | 'EXPIRADA';
+
+/** Papéis com registo aberto ao público (o Administrador não se regista). */
+export type PapelRegisto = Exclude<Papel, 'ADMINISTRADOR'>;
+
+/** Perfil da conta, como o devolvem GET /api/me e POST /api/auth/login. */
 export interface Utilizador {
   id: string;
   nome: string;
   email: string;
   papel: Papel;
+  telefone?: string;
+  ilha?: string;
+  concelho?: string;
+  validacao?: EstadoValidacao;
 }

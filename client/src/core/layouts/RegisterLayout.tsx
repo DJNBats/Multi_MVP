@@ -39,10 +39,13 @@ export function RegisterLayout({ role, children }: Props) {
       <header className="relative h-57.5 overflow-hidden bg-linear-to-br from-sky-500 via-sky-600 to-blue-700 [clip-path:ellipse(108%_100%_at_100%_0%)]">
         <img
           src={image}
+          alt=""
+          aria-hidden="true"
           className={`absolute bottom-0 z-0 w-[min(720px,185vw)] max-w-none -translate-x-1/2 ${position}`}
         />
         <Link
           to="/perfil"
+          aria-label="Voltar à escolha de perfil"
           className="absolute left-5 top-8 z-20 flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <ArrowLeft size={24} aria-hidden="true" />
