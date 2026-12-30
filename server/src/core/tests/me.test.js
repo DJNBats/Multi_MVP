@@ -60,3 +60,46 @@ describe.each(['ESTUDANTE', 'PROPRIETARIO'])('/api/me: %s', (papel) => {
     expect(doc.estado).toBe('ELIMINADA');
   });
 });
+
+// Muitas comparações bcrypt seguidas: num computador lento passam dos 5 s predefinidos.
+describe('/api/me: casos limite', { timeout: 20_000 }, () => {
+  const dados = conta({ email: 'limites@exemplo.cv' });
+  let agente;
+  let id;
+  beforeAll(async () => {
+    agente = await sessao(app, dados);
+    ({ id } = (await agente.get('/api/me')).body);
+  });
+
+  it('T26 recusa um token sem assinatura, com outro segredo ou de uma conta que não existe', async () => {
+    const tokens = [
+      jwt.sign({}, '', { subject: id, algorithm: 'none' }),
+      jwt.sign({}, 'outro-segredo', { subject: id }),
+      jwt.sign({}, process.env.JWT_SECRET, { subject: String(new mongoose.Types.ObjectId()) }),
+    ];
+    for (const token of tokens) {
+      const res = await request(app).get('/api/me').set('Cookie', `sessao=${token}`);
+      expect(res.status).toBe(401);
+    }
+  });
+
+  it('T27 limpa os espaços e recusa corpo vazio, email e nome curto', async () => {
+    expect((await agente.patch('/api/me').send({ nome: '  Ana Lima  ' })).body.nome).toBe('Ana Lima');
+    for (const corpo of [{}, { email: 'novo@exemplo.cv' }, { nome: ' A ' }]) {
+      expect((await agente.patch('/api/me').send(corpo)).status).toBe(400);
+    }
+    expect((await agente.get('/api/me')).body).toMatchObject({ nome: 'Ana Lima', email: dados.email });
+  });
+
+  it('T28 a sexta password errada ao eliminar dá 429 e a conta continua ativa', async () => {
+    for (let i = 0; i < 5; i += 1) await agente.delete('/api/me').send({ password: 'errada123' });
+    expect((await agente.delete('/api/me').send({ password: dados.password })).status).toBe(429);
+    expect((await agente.get('/api/me')).status).toBe(200);
+  });
+
+  it('T29 os módulos só leem o id, o nome e o papel de outra conta', async () => {
+    const { obterPerfilPublico } = await import('#core/users/users.service.js');
+    expect(await obterPerfilPublico(id)).toEqual({ id, nome: 'Ana Lima', papel: 'ESTUDANTE' });
+    expect(await obterPerfilPublico(new mongoose.Types.ObjectId())).toBeNull();
+  });
+});

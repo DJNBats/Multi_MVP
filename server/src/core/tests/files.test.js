@@ -1,5 +1,5 @@
 // /api/files com a base em memória e um armazenamento falso no lugar do Cloudinary.
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import { arrancar, conta, sessao } from './ajuda.js';
@@ -107,5 +107,48 @@ describe('/api/files', () => {
     definirArmazenamento(undefined);
     expect((await enviar(dono, 'FOTO_ANUNCIO', png, 'casa.png')).status).toBe(503);
     definirArmazenamento(falso);
+  });
+});
+
+describe('/api/files: Administrador e falhas', () => {
+  const ficheiros = () => mongoose.connection.collection('files');
+  const donoDe = async (agente) => new mongoose.Types.ObjectId((await agente.get('/api/me')).body.id);
+
+  // Para as falhas esperadas: apanha o erro que o errorHandler escreve no log.
+  async function semLog(fn) {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      return await fn();
+    } finally {
+      log.mockRestore();
+    }
+  }
+
+  it('F12 o Administrador abre e elimina um ficheiro privado de outra conta', async () => {
+    // O Administrador não se regista: a conta é criada na instalação.
+    const admin = await sessao(app, conta({ email: 'admin@exemplo.cv' }));
+    await mongoose.connection.collection('users').updateOne({ email: 'admin@exemplo.cv' }, { $set: { papel: 'ADMINISTRADOR' } });
+    const { body: cv } = await enviar(dono, 'CV', pdf, 'cv.pdf');
+
+    expect((await admin.get(`/api/files/${cv.id}`)).body.url).toMatch(/\/privado\//);
+    expect((await admin.delete(`/api/files/${cv.id}`)).status).toBe(204);
+    const acao = await mongoose.connection.collection('audit_logs').findOne({ acao: 'FICHEIRO_ELIMINADO', alvoId: new mongoose.Types.ObjectId(cv.id) });
+    expect(acao.atorId).toEqual(await donoDe(admin));
+  });
+
+  it('F13 se o armazenamento falhar dá 500 e não guarda metadados', async () => {
+    const antes = await ficheiros().countDocuments();
+    vi.spyOn(falso, 'carregar').mockRejectedValueOnce(new Error('Cloudinary em baixo'));
+    const res = await semLog(() => enviar(dono, 'CV', pdf, 'cv.pdf'));
+    expect(res.status).toBe(500);
+    expect(await ficheiros().countDocuments()).toBe(antes);
+  });
+
+  it('F14 se os metadados falharem, o ficheiro não fica perdido no armazenamento', async () => {
+    const antes = guardados.size;
+    vi.spyOn(mongoose.model('File'), 'create').mockRejectedValueOnce(new Error('base em baixo'));
+    const res = await semLog(() => enviar(dono, 'CV', pdf, 'cv.pdf'));
+    expect(res.status).toBe(500);
+    expect(guardados.size).toBe(antes);
   });
 });
