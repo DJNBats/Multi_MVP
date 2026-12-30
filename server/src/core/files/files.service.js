@@ -43,33 +43,49 @@ export function validar(ficheiro, finalidade) {
 const privado = (ficheiro) => ficheiro.visibilidade === 'PRIVADO';
 const formatoDe = (ficheiro) => FORMATOS.find((f) => f.mimeType === ficheiro.mimeType).formato;
 
+// A foto de perfil é uma por conta. A nova substitui os metadados da antiga numa só operação e com o mesmo id:
+// se falhar, a antiga fica como estava. Devolve também a antiga, para se apagar o conteúdo.
+async function substituirFotoPerfil(dados) {
+  const { donoId, finalidade } = dados;
+  const substituir = () =>
+    File.findOneAndReplace({ donoId, finalidade }, dados, {
+      upsert: true, returnDocument: 'before', includeResultMetadata: true,
+    });
+  const { value: antiga, lastErrorObject } = await substituir().catch((erro) => {
+    // Dois primeiros envios ao mesmo tempo: o índice único recusa um, que à segunda já encontra a foto do outro.
+    if (erro.code === 11000) return substituir();
+    throw erro;
+  });
+  return { antiga, novo: File.hydrate({ ...dados, _id: antiga?._id ?? lastErrorObject.upserted }) };
+}
+
 export async function carregar(dono, ficheiro, finalidade) {
   const { formato, visibilidade } = validar(ficheiro, finalidade);
   const storage = armazenamento();
   const { publicId } = await storage.carregar(ficheiro.buffer, { privado: visibilidade === 'PRIVADO' });
-
-  // A foto de perfil é uma por conta: a nova substitui a antiga.
-  if (finalidade === 'FOTO_PERFIL') {
-    const antiga = await File.findOneAndDelete({ donoId: dono._id, finalidade });
-    if (antiga) await storage.apagar(antiga.publicId, { privado: privado(antiga) }).catch(() => {});
-  }
+  const dados = {
+    donoId: dono._id,
+    finalidade,
+    tipo: formato.tipo,
+    mimeType: formato.mimeType,
+    tamanhoBytes: ficheiro.buffer.length,
+    publicId,
+    visibilidade,
+    createdAt: new Date(),
+  };
 
   let novo;
+  let antiga;
   try {
-    novo = await File.create({
-      donoId: dono._id,
-      finalidade,
-      tipo: formato.tipo,
-      mimeType: formato.mimeType,
-      tamanhoBytes: ficheiro.buffer.length,
-      publicId,
-      visibilidade,
-    });
+    if (finalidade === 'FOTO_PERFIL') ({ novo, antiga } = await substituirFotoPerfil(dados));
+    else novo = await File.create(dados);
   } catch (erro) {
     // Sem metadados o ficheiro ficava perdido no Cloudinary.
     await storage.apagar(publicId, { privado: visibilidade === 'PRIVADO' }).catch(() => {});
     throw erro;
   }
+  // Só agora, com a nova já guardada.
+  if (antiga) await storage.apagar(antiga.publicId, { privado: privado(antiga) }).catch(() => {});
   await registarAcao(dono._id, 'FICHEIRO_CARREGADO', { tipo: 'File', id: novo._id });
   return novo;
 }
