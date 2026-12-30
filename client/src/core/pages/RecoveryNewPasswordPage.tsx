@@ -1,5 +1,116 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router';
-import { RecoveryLayout, fieldClass, buttonClass, copyClass } from '../components/RecoveryLayout';
-export default function RecoveryNewPasswordPage(){const [password,setPassword]=useState('');const [confirm,setConfirm]=useState('');const {state}=useLocation();const navigate=useNavigate();const email=(state as {email?:string}|null)?.email ?? 'ana.lopes@uta.cv';function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(password!==confirm)return;/* Integração com backend pendente. */navigate('/');}return <RecoveryLayout titulo="Redefinir"><p className={copyClass}>Escolha uma nova palavra-passe para {email}.</p><form onSubmit={submit}><label htmlFor="new-password" className="mb-1 block text-[13px]">Nova palavra-passe</label><input id="new-password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" className={fieldClass}/><p className="mt-2 mb-3 text-[12px]">Mínimo de 8 caracteres.</p><label htmlFor="confirm-password" className="mb-1 block text-[13px]">Confirmar palavra-passe</label><input id="confirm-password" type="password" autoComplete="new-password" minLength={8} required value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="••••••••" className={fieldClass}/>{confirm&&password!==confirm&&<p role="alert" className="mt-2 text-xs text-red-700">As palavras-passe não coincidem.</p>}<button type="submit" className={`${buttonClass} mt-[17px]`}>Guardar e entrar</button></form></RecoveryLayout>;}
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { api, ApiError, mensagemDeErro } from '../lib/api';
+import { Input, Button } from '../components';
+import {
+  RecoveryLayout,
+  copyClass,
+  linkClass,
+} from '../layouts/RecoveryLayout';
+
+export default function RecoveryNewPasswordPage() {
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [erro, setErro] = useState('');
+  const [aEnviar, setAEnviar] = useState(false);
+
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const token = searchParams.get('token');
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErro('');
+
+    if (password !== confirm) {
+      setErro('As palavras-passe não coincidem.');
+      return;
+    }
+
+    if (!token) {
+      navigate('/recuperar/expirada');
+      return;
+    }
+
+    setAEnviar(true);
+
+    try {
+      await api.post('/auth/reset', {
+        token,
+        nova: password,
+      });
+
+      navigate('/login', { replace: true });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 400) {
+        navigate('/recuperar/expirada', { replace: true });
+        return;
+      }
+
+      setErro(mensagemDeErro(error));
+    } finally {
+      setAEnviar(false);
+    }
+  }
+
+  if (!token) {
+    return (
+      <RecoveryLayout titulo="Ligação inválida">
+        <p className={copyClass}>
+          Esta ligação não contém um token válido. Peça uma nova ligação para
+          redefinir a sua palavra-passe.
+        </p>
+
+        <Link to="/recuperar" className={linkClass}>
+          Pedir nova ligação
+        </Link>
+      </RecoveryLayout>
+    );
+  }
+
+  return (
+    <RecoveryLayout titulo="Redefinir">
+      <p className={copyClass}>
+        Escolha uma nova palavra-passe para a sua conta.
+      </p>
+
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <Input
+          label="Nova palavra-passe"
+          id="new-password"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Mínimo de 8 caracteres"
+        />
+
+        <Input
+          label="Confirmar palavra-passe"
+          id="confirm-password"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          required
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          placeholder="Confirme a palavra-passe"
+        />
+
+        {erro && (
+          <p role="alert" className="text-sm text-red-700">
+            {erro}
+          </p>
+        )}
+
+        <Button type="submit" disabled={aEnviar} className="mt-1">
+          {aEnviar ? 'A guardar...' : 'Guardar e entrar'}
+        </Button>
+      </form>
+    </RecoveryLayout>
+  );
+}
