@@ -29,7 +29,7 @@ Cada rota: método e caminho, papel exigido, corpo, respostas e erros.
 
 | Finalidade | Tipos aceites | Visibilidade |
 | --- | --- | --- |
-| FOTO_PERFIL | JPG ou PNG até 2 MB | PUBLICO (uma por conta: a nova substitui a antiga) |
+| FOTO_PERFIL | JPG ou PNG até 2 MB | PUBLICO (uma por conta: a nova substitui a antiga e mantém o `id`) |
 | FOTO_ANUNCIO | JPG ou PNG até 2 MB | PUBLICO |
 | CV | PDF até 5 MB | PRIVADO |
 | DOCUMENTO | PDF até 5 MB ou JPG/PNG até 2 MB | PRIVADO |

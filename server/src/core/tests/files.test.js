@@ -83,6 +83,41 @@ describe('/api/files', () => {
     foto = res.body;
   });
 
+  it('F15 se a nova foto de perfil não ficar guardada, a antiga mantém-se', async () => {
+    const ficheiros = mongoose.connection.collection('files');
+    const { body: antiga } = await enviar(outro, 'FOTO_PERFIL', png, 'antiga.png');
+    const { body: outroFicheiro } = await enviar(outro, 'CV', pdf, 'cv.pdf');
+    const publicIdDe = async (id) => (await ficheiros.findOne({ _id: new mongoose.Types.ObjectId(id) }))?.publicId;
+    const publicId = await publicIdDe(antiga.id);
+
+    // Com um publicId repetido, o índice único recusa os metadados da nova.
+    vi.spyOn(falso, 'carregar').mockResolvedValueOnce({ publicId: await publicIdDe(outroFicheiro.id) });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await enviar(outro, 'FOTO_PERFIL', png, 'nova.png')).status).toBe(500);
+    log.mockRestore();
+
+    expect(await publicIdDe(antiga.id)).toBe(publicId);
+    expect(guardados.has(publicId)).toBe(true);
+  });
+
+  it('F16 vários envios da foto de perfil ao mesmo tempo: nenhum falha e fica só uma', async () => {
+    const agente = await sessao(app, conta({ email: 'cliques@exemplo.cv' }));
+    const antes = guardados.size;
+    // Na primeira ronda ainda não há foto; na segunda já há uma para substituir.
+    for (let ronda = 1; ronda <= 2; ronda += 1) {
+      const respostas = await Promise.all([1, 2, 3].map((n) => enviar(agente, 'FOTO_PERFIL', png, `${n}.png`)));
+      expect(respostas.map((r) => r.status)).toEqual([201, 201, 201]);
+
+      const donoId = new mongoose.Types.ObjectId(respostas[0].body.donoId);
+      const fotos = await mongoose.connection.collection('files').find({ donoId }).toArray();
+      expect(fotos).toHaveLength(1);
+      expect(respostas.map((r) => r.body.id)).toContain(String(fotos[0]._id));
+      expect(respostas.map((r) => r.body.criadoEm)).toContain(fotos[0].createdAt.toISOString());
+      expect(guardados.has(fotos[0].publicId)).toBe(true);
+      expect(guardados.size).toBe(antes + 1);
+    }
+  });
+
   it('F09 o CV é privado: só o dono o abre, por URL assinada', async () => {
     const res = await enviar(dono, 'CV', pdf, 'cv.pdf');
     expect(res.status).toBe(201);
