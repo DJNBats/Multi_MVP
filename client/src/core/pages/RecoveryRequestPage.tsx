@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { api } from '../lib/api';
+import { api, mensagemDeErro } from '../lib/api';
 import { Input, Button } from '../components';
 import {
   RecoveryLayout,
@@ -24,10 +24,8 @@ export default function RecoveryRequestPage() {
       await api.post('/auth/forgot', { email });
 
       navigate('/recuperar/enviada');
-    } catch {
-      setErro(
-        'Não foi possível processar o pedido. Verifique a ligação e tente novamente.',
-      );
+    } catch (error) {
+      setErro(mensagemDeErro(error));
     } finally {
       setAEnviar(false);
     }

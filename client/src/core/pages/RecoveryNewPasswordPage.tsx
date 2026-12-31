@@ -42,7 +42,7 @@ export default function RecoveryNewPasswordPage() {
         nova: password,
       });
 
-      navigate('/login', { replace: true });
+      navigate('/login', { replace: true, state: { aviso: 'Palavra-passe alterada. Entre com a nova.' } });
     } catch (error) {
       if (error instanceof ApiError && error.status === 400) {
         navigate('/recuperar/expirada', { replace: true });
@@ -108,7 +108,7 @@ export default function RecoveryNewPasswordPage() {
         )}
 
         <Button type="submit" disabled={aEnviar} className="mt-1">
-          {aEnviar ? 'A guardar...' : 'Guardar e entrar'}
+          {aEnviar ? 'A guardar...' : 'Guardar palavra-passe'}
         </Button>
       </form>
     </RecoveryLayout>

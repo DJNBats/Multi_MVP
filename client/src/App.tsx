@@ -26,22 +26,10 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
 
         {/* Recuperação da palavra-passe — Núcleo */}
-        <Route
-          path="/recuperar"
-          element={<RecoveryRequestPage />}
-        />
-        <Route
-          path="/recuperar/enviada"
-          element={<RecoverySentPage />}
-        />
-        <Route
-          path="/recuperar/nova"
-          element={<RecoveryNewPasswordPage />}
-        />
-        <Route
-          path="/recuperar/expirada"
-          element={<RecoveryExpiredPage />}
-        />
+        <Route path="/recuperar" element={<RecoveryRequestPage />} />
+        <Route path="/recuperar/enviada" element={<RecoverySentPage />} />
+        <Route path="/recuperar/nova" element={<RecoveryNewPasswordPage />} />
+        <Route path="/recuperar/expirada" element={<RecoveryExpiredPage />} />
 
         {/* Layout geral da plataforma */}
         <Route element={<AppLayout />}>
@@ -64,11 +52,7 @@ export default function App() {
                 return r.index ? (
                   <Route key="index" index element={pagina} />
                 ) : (
-                  <Route
-                    key={r.path}
-                    path={r.path}
-                    element={pagina}
-                  />
+                  <Route key={r.path} path={r.path} element={pagina} />
                 );
               })}
             </Route>

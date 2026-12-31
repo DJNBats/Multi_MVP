@@ -4,7 +4,7 @@ import { Button } from '../components';
 import {
   RecoveryLayout,
   copyClass,
-  linkClass,
+  BackLink,
 } from '../layouts/RecoveryLayout';
 
 export default function RecoveryExpiredPage() {
@@ -30,13 +30,7 @@ export default function RecoveryExpiredPage() {
       </Button>
 
       <div className="mt-[17px]">
-        <button
-          type="button"
-          onClick={() => navigate('/login')}
-          className={linkClass}
-        >
-          Voltar ao login
-        </button>
+        <BackLink />
       </div>
     </RecoveryLayout>
   );
