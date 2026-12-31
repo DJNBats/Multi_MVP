@@ -21,6 +21,12 @@ describe('API — Fase 0', () => {
     expect(res.status).toBe(404);
     expect(res.body.erro).toMatch(/não encontrada/);
   });
+
+  it('JSON mal formado dá 400 e um corpo acima de 1 MB dá 413', async () => {
+    const enviar = (corpo) => request(app).post('/api/auth/login').type('json').send(corpo);
+    expect((await enviar('{"email":')).status).toBe(400);
+    expect((await enviar(JSON.stringify({ email: 'a'.repeat(1024 * 1024) }))).status).toBe(413);
+  });
 });
 
 describe('Ligação à base de dados', () => {
