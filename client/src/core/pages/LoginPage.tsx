@@ -1,7 +1,7 @@
-// Entrar com email e palavra-passe (POST /api/auth/login). Volta à página de onde veio, se houver.
+// Entrar com email e palavra-passe (POST /api/auth/login).
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@core/auth/AuthContext';
 import { Button, Input } from '@core/components';
 import { mensagemDeErro } from '@core/lib/api';
@@ -9,8 +9,6 @@ import { mensagemDeErro } from '@core/lib/api';
 export default function LoginPage() {
   const { entrar } = useAuth();
   const navegar = useNavigate();
-  const local = useLocation();
-  const destino = (local.state as { de?: string } | null)?.de ?? '/';
   const [erro, setErro] = useState<string | null>(null);
   const [aEnviar, setAEnviar] = useState(false);
 
@@ -21,7 +19,7 @@ export default function LoginPage() {
     setAEnviar(true);
     try {
       await entrar(String(dados.get('email') ?? '').trim(), String(dados.get('password') ?? ''));
-      navegar(destino, { replace: true });
+      navegar('/inicio', { replace: true });
     } catch (falha) {
       setErro(mensagemDeErro(falha));
     } finally {
