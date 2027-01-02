@@ -19,6 +19,8 @@ export async function requireAuth(req, _res, next) {
   // Ler a conta em cada pedido: bloquear ou eliminar tem efeito imediato.
   const user = await User.findById(dados.sub);
   if (user?.estado !== 'ATIVA') return next(new AppError(401, 'Sessão inválida'));
+  // Sessões de antes de uma redefinição da palavra-passe (tokens antigos não têm v: contam como 0).
+  if ((dados.v ?? 0) !== (user.sessaoVersao ?? 0)) return next(new AppError(401, 'Sessão inválida'));
   
   req.user = user;
   

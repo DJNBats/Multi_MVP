@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import modules from './modules.js';
 import authRoutes from '#core/auth/auth.routes.js';
 import usersRoutes from '#core/users/users.routes.js';
+import filesRoutes from '#core/files/files.routes.js';
 import { notFound, errorHandler } from '#core/middleware/index.js';
 import { estadoBaseDeDados } from '#config/db.js';
 
@@ -20,8 +21,8 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, baseDeDados: estadoBa
 
 app.use('/api/auth', authRoutes);
 app.use('/api/me', usersRoutes);
+app.use('/api/files', filesRoutes);
 // Fase 1 (equipa do núcleo), por ligar:
-// app.use('/api/files', filesRoutes);
 // app.use('/api/admin', adminRoutes);
 
 for (const m of modules) app.use(m.prefixo, m.router);

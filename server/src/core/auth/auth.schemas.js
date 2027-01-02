@@ -17,3 +17,11 @@ export const registoBody = z.strictObject({
 });
 
 export const loginBody = z.strictObject({ email, password: z.string().min(1) });
+
+export const forgotBody = z.strictObject({ email });
+
+// 32 bytes em base64url dão 43 caracteres.
+export const resetBody = z.strictObject({
+  token: z.string().min(32).max(128),
+  nova: password,
+});

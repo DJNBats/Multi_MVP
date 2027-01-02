@@ -135,3 +135,24 @@ describe('conta de Empresa: eliminação', () => {
     expect(pedido).toMatchObject({ estado: 'EXPIRADA', motivo: 'Conta eliminada' });
   });
 });
+
+describe('conta de Empresa: decisão do Administrador', () => {
+  it('E12 rejeitada não publica; conta sempre o pedido mais recente', async () => {
+    const empresa = conta({ nome: 'Ilhéu, Lda', email: 'rh@ilheu.cv', papel: 'EMPRESA' });
+    await registar(empresa);
+    const cookie = cookieDe(await entrar({ email: empresa.email, password: empresa.password }));
+    const { _id: userId } = await users().findOne({ email: empresa.email });
+    const publicar = async () => (await request(estagios).post('/vagas').set('Cookie', cookie)).status;
+    const validacao = async () => (await request(app).get('/api/me').set('Cookie', cookie)).body.validacao;
+
+    await verificacoes().updateOne({ userId }, { $set: { estado: 'REJEITADA' } });
+    expect([await publicar(), await validacao()]).toEqual([403, 'REJEITADA']);
+
+    const { pedirValidacaoEmpresa } = await import('#core/admin/verification.service.js');
+    const novo = await pedirValidacaoEmpresa(userId);
+    expect([await publicar(), await validacao()]).toEqual([403, 'PENDENTE']);
+
+    await verificacoes().updateOne({ _id: novo._id }, { $set: { estado: 'VERIFICADA' } });
+    expect([await publicar(), await validacao()]).toEqual([201, 'VERIFICADA']);
+  });
+});
