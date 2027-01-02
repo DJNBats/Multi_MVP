@@ -1,8 +1,8 @@
 // client/src/App.tsx  (NÚCLEO) — rotas do núcleo e dos módulos (guião, secção 4.1).
 import { Suspense } from 'react';
+import type { ComponentType } from 'react';
 import { Routes, Route } from 'react-router';
 import modules from './modules';
-import { AppLayout } from '@core/layouts/AppLayout';
 import { ProtectedRoute } from '@core/auth/ProtectedRoute';
 import { Spinner } from '@core/components';
 import HomePage from '@core/pages/HomePage';
@@ -10,6 +10,14 @@ import NotFoundPage from '@core/pages/NotFoundPage';
 import { ProfilePage } from '@core/pages/ProfilePage';
 import RegisterPage from '@core/pages/RegisterPage';
 import LoginPage from '@core/pages/LoginPage';
+import WelcomePage from '@core/pages/welcome/WelcomePage';
+import WelcomeAlojamentoPage from '@core/pages/welcome/WelcomeAlojamentoPage';
+import WelcomeEstagiosPage from '@core/pages/welcome/WelcomeEstagiosPage';
+
+const welcomePages: Record<string, ComponentType> = {
+  alojamento: WelcomeAlojamentoPage,
+  estagios: WelcomeEstagiosPage,
+};
 
 export default function App() {
   return (
@@ -18,12 +26,13 @@ export default function App() {
         <Route path="perfil" element={<ProfilePage />} />
         <Route path="registo" element={<RegisterPage />} />
         <Route path="login" element={<LoginPage />} />
-        <Route element={<AppLayout />}>
-          <Route index element={<HomePage />} />
+        <Route path="inicio" element={<HomePage />} />
+        <Route index element={<WelcomePage />} />
+        <Route element={null}>
           {modules.map((m) => (
             <Route key={m.id} path={m.rota}>
               {m.rotas.map((r) => {
-                const Pagina = r.Component;
+                const Pagina = r.index ? welcomePages[m.id] ?? r.Component : r.Component;
                 const pagina = r.papeis ? (
                   <ProtectedRoute papeis={r.papeis}><Pagina /></ProtectedRoute>
                 ) : (
